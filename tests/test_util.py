@@ -11,7 +11,8 @@ def test_latency_summary_and_fps():
     s = t.summary()
     assert s["count"] == 3
     assert abs(s["mean"] - 0.02) < 1e-9
-    assert s["min"] == 0.01 and s["max"] == 0.03
+    assert s["min"] == 0.01
+    assert s["max"] == 0.03
     assert abs(t.fps_estimate() - 50.0) < 1e-9
 
 
@@ -25,7 +26,8 @@ def test_summarize_episodes():
     s = summarize_episodes([10.0, 20.0, 30.0], [5, 7, 9])
     assert s["episodes"] == 3
     assert abs(s["return"]["mean"] - 20.0) < 1e-9
-    assert s["length"]["min"] == 5 and s["length"]["max"] == 9
+    assert s["length"]["min"] == 5
+    assert s["length"]["max"] == 9
 
 
 def test_summarize_episodes_empty():

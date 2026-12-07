@@ -15,4 +15,5 @@ def test_roi_from_window_inset_shrinks_both_sides():
 
 def test_roi_from_window_inset_clamps_to_zero():
     roi = roi_from_window(0, 0, 4, 4, inset=10)
-    assert roi["width"] == 0 and roi["height"] == 0
+    assert roi["width"] == 0
+    assert roi["height"] == 0

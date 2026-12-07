@@ -54,7 +54,7 @@ def evaluate(model, loader, device):
 
 def load_checkpoint(model, path, device):
     # 신규 포맷(전체 모델) 우선, 구버전(backbone-only) 은 backbone 에만 로드해 호환
-    state = torch.load(path, map_location=device)
+    state = torch.load(path, map_location=device, weights_only=True)
     try:
         model.load_state_dict(state)
     except RuntimeError:
@@ -83,7 +83,7 @@ def main():
     y = torch.from_numpy(y).long()
 
     print("dataset size:", len(y))
-    print("unique labels:", torch.unique(y).tolist())
+    print("unique labels:", torch.unique(y, dim=0).tolist())
 
     # 학습/검증 분할
     n = len(y)

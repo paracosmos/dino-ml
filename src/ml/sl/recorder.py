@@ -17,6 +17,7 @@ class RecorderCfg:
     out_path: str = "dino_sl_dataset.npz"
     label_shift_frames: int = 3
     log_every_sec: float = 5.0
+    seed: int = 0
 
 class KeyState:
     def __init__(self):
@@ -46,6 +47,7 @@ def main():
     env = DinoEnvConfig()
     cfg = RecorderCfg()
     ks = KeyState()
+    rng = np.random.default_rng(cfg.seed)
 
     listener = keyboard.Listener(on_press=ks.on_press, on_release=ks.on_release)
     listener.start()
@@ -77,7 +79,7 @@ def main():
                 shifted_obs = obs_buf[0]
                 shifted_label = label_buf[-1]
 
-                if shifted_label != DinoAction.NOOP or (np.random.rand() < cfg.noop_keep_prob):
+                if shifted_label != DinoAction.NOOP or (rng.random() < cfg.noop_keep_prob):
                     obs_list.append(shifted_obs)
                     label_list.append(shifted_label)
 

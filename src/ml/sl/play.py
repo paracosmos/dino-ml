@@ -37,6 +37,45 @@ def duck_down(on: bool):
         pyautogui.keyUp("down")
 
 
+# =========================
+# Threshold / stabilization
+# =========================
+# (1) JUMP 임계치: 점프가 너무 안 나가면 0.70 -> 0.60으로 낮춰보는 게 정석
+JUMP_TH = 0.70
+
+# (2) DUCK 히스테리시스: 누를 때/뗄 때 임계치를 다르게 해서 떨림 방지
+DUCK_ON_TH = 0.60
+DUCK_OFF_TH = 0.45
+
+# (3) 점프 후 쿨다운: 점프 스팸 방지. (스팸이면 12 -> 16)
+JUMP_COOLDOWN_FRAMES = 12
+
+
+def update_duck(p_duck: float, ducking: bool) -> bool:
+    """히스테리시스로 DUCK 키 상태를 갱신하고 새 상태를 돌려준다."""
+    if ducking and p_duck < DUCK_OFF_TH:
+        duck_down(False)
+        return False
+    if not ducking and p_duck >= DUCK_ON_TH:
+        duck_down(True)
+        return True
+    return ducking
+
+
+def act(p_jump: float, p_duck: float, jump_cd: int, ducking: bool) -> tuple[int, bool]:
+    """점프 우선으로 행동을 실행하고 (jump_cd, ducking) 을 돌려준다."""
+    if jump_cd > 0:
+        jump_cd -= 1
+
+    if jump_cd == 0 and p_jump >= JUMP_TH:
+        if ducking:
+            duck_down(False)
+        tap_space()
+        return JUMP_COOLDOWN_FRAMES, False
+
+    return jump_cd, update_duck(p_duck, ducking)
+
+
 def main():
     env = DinoEnvConfig()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -54,7 +93,7 @@ def main():
     model = DinoSLModel(
         n_actions=len(DinoAction), obs_size=env.obs_size, in_channels=env.n_stack
     ).to(device)
-    model.load_state_dict(torch.load(model_path, map_location=device))
+    model.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
     model.eval()
 
     # =========================
@@ -69,19 +108,6 @@ def main():
     # =========================
     jump_cd = 0          # jump cooldown frames
     ducking = False      # 현재 down키 누르고 있는 상태
-
-    # =========================
-    # Threshold / stabilization
-    # =========================
-    # (1) JUMP 임계치: 점프가 너무 안 나가면 0.70 -> 0.60으로 낮춰보는 게 정석
-    JUMP_TH = 0.70
-
-    # (2) DUCK 히스테리시스: 누를 때/뗄 때 임계치를 다르게 해서 떨림 방지
-    DUCK_ON_TH = 0.60
-    DUCK_OFF_TH = 0.45
-
-    # (3) 점프 후 쿨다운: 점프 스팸 방지. (스팸이면 12 -> 16)
-    JUMP_COOLDOWN_FRAMES = 12
 
     # =========================
     # Debug logging
@@ -121,47 +147,9 @@ def main():
             p_noop, p_jump, p_duck = probs
 
             # =========================
-            # Decide action (threshold + cooldown)
+            # Decide + execute action (threshold + cooldown + hysteresis)
             # =========================
-            action = DinoAction.NOOP
-
-            # 점프 쿨다운 감소
-            if jump_cd > 0:
-                jump_cd -= 1
-
-            # 점프 우선 로직
-            if jump_cd == 0 and p_jump >= JUMP_TH:
-                action = DinoAction.JUMP
-            else:
-                # DUCK은 히스테리시스로 상태 기반 제어가 더 안정적
-                # 여기서 action을 DUCK으로 직접 두기보다는 ducking 상태를 바꿔서 처리
-                pass
-
-            # =========================
-            # Execute action (stabilized)
-            # =========================
-            # (A) JUMP 실행
-            if action == DinoAction.JUMP:
-                if ducking:
-                    duck_down(False)
-                    ducking = False
-
-                tap_space()
-                jump_cd = JUMP_COOLDOWN_FRAMES
-
-            # (B) DUCK 상태 업데이트 (히스테리시스)
-            # - 점프가 아닌 경우에만 duck 상태를 업데이트하는 게 일반적으로 안정적
-            if action != DinoAction.JUMP:
-                if ducking:
-                    # 떼는 기준(더 낮게)
-                    if p_duck < DUCK_OFF_TH:
-                        duck_down(False)
-                        ducking = False
-                else:
-                    # 누르는 기준(더 높게)
-                    if p_duck >= DUCK_ON_TH:
-                        duck_down(True)
-                        ducking = True
+            jump_cd, ducking = act(p_jump, p_duck, jump_cd, ducking)
 
             # =========================
             # Debug log

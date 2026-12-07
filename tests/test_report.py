@@ -17,4 +17,7 @@ def test_class_distribution_empty():
 def test_confusion_matrix():
     cm = confusion_matrix([0, 1, 2, 2], [0, 1, 2, 1], n_classes=3)
     assert cm.shape == (3, 3)
-    assert cm[0, 0] == 1 and cm[1, 1] == 1 and cm[2, 2] == 1 and cm[2, 1] == 1
+    assert cm[0, 0] == 1
+    assert cm[1, 1] == 1
+    assert cm[2, 2] == 1
+    assert cm[2, 1] == 1

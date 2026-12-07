@@ -11,7 +11,8 @@ def test_capture_once_writes_latest_to_buffer():
     ct._capture_once()
     ct._capture_once()
     frame, s = buf.get()
-    assert frame == 1 and s == 2
+    assert frame == 1
+    assert s == 2
 
 
 def test_capture_thread_runs_then_stops():

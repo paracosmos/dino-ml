@@ -20,7 +20,8 @@ def test_preprocess_obs_float_shape_and_range():
     obs = preprocess_obs_float(_dummy_bgr(cfg, value=255), cfg)
     assert obs.shape == (1, 1, cfg.obs_size, cfg.obs_size)
     assert obs.dtype == np.float32
-    assert obs.min() >= 0.0 and obs.max() <= 1.0
+    assert obs.min() >= 0.0
+    assert obs.max() <= 1.0
 
 
 def test_stack_to_float_shape_and_range():
@@ -29,4 +30,5 @@ def test_stack_to_float_shape_and_range():
     out = stack_to_float(stacked)
     assert out.shape == (1, cfg.n_stack, cfg.obs_size, cfg.obs_size)
     assert out.dtype == np.float32
-    assert out.min() >= 0.0 and out.max() <= 1.0
+    assert out.min() >= 0.0
+    assert out.max() <= 1.0

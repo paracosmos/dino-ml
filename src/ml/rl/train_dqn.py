@@ -38,11 +38,11 @@ def main():
     # on-policy(PPO)보다 표본효율이 좋아 실화면 학습에 유리하다 (plan M7).
     env = DummyVecEnv([make_env()])
 
-    policy_kwargs = dict(
-        features_extractor_class=DinoFeatureExtractor,
-        features_extractor_kwargs=dict(features_dim=256),
-        net_arch=[256, 256],
-    )
+    policy_kwargs = {
+        "features_extractor_class": DinoFeatureExtractor,
+        "features_extractor_kwargs": {"features_dim": 256},
+        "net_arch": [256, 256],
+    }
 
     model = DQN(
         "CnnPolicy",

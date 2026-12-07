@@ -31,16 +31,16 @@ def main():
     # 게임 화면을 도중에 리셋/조작해 학습 신호를 망가뜨리기 때문이다.
     env = DummyVecEnv([make_env()])
 
-    policy_kwargs = dict(
-        features_extractor_class=DinoFeatureExtractor,
-        features_extractor_kwargs=dict(features_dim=256),
+    policy_kwargs = {
+        "features_extractor_class": DinoFeatureExtractor,
+        "features_extractor_kwargs": {"features_dim": 256},
 
         # CNN 이후 MLP
-        net_arch=dict(
-            pi=[256, 256],
-            vf=[256, 256],
-        ),
-    )
+        "net_arch": {
+            "pi": [256, 256],
+            "vf": [256, 256],
+        },
+    }
 
     model = PPO(
         "CnnPolicy",

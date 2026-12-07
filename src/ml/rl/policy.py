@@ -22,7 +22,7 @@ def load_backbone_weights(backbone: DinoCNNBackbone, sl_ckpt_path) -> bool:
     if not sl_ckpt_path or not os.path.exists(sl_ckpt_path):
         return False
     try:
-        state = torch.load(sl_ckpt_path, map_location="cpu")
+        state = torch.load(sl_ckpt_path, map_location="cpu", weights_only=True)
     except Exception:
         return False
 
