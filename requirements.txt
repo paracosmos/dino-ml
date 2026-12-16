@@ -27,7 +27,7 @@ opencv-python==4.13.0.90
 packaging==26.0
 pandas==3.0.0
 pathspec==1.0.4
-pillow==12.1.0
+pillow==13.0.0
 platformdirs==4.5.1
 protobuf==6.33.5
 PyAutoGUI==0.9.54
