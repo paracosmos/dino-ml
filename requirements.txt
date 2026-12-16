@@ -43,7 +43,7 @@ python-dateutil==2.9.0.post0
 pytokens==0.4.1
 pytweening==1.2.0
 rich==14.3.2
-setuptools==80.10.2
+setuptools==84.1.0
 six==1.17.0
 stable_baselines3==2.7.1
 sympy==1.14.0
